@@ -11,8 +11,8 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
-import { SpotifyRepository } from "./services/spotifyRepository";
-import { SpotifyService } from "./services/spotifyService";
+import { SpotifyRepository } from './services/spotifyRepository';
+import { SpotifyService } from './services/spotifyService';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -22,23 +22,32 @@ export default {
 		let token = await repository.getAccessToken();
 
 		if (!token) {
-			const refreshedToken = await service.refreshAccessToken(env);
-			token = refreshedToken.token;
-			await repository.setAccessToken(refreshedToken.token, refreshedToken.expiresIn - 60);
+			token = await service.fetchToken(repository, env);
 		}
 
 		let currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
 
 		if (!currentSong) {
-			// Retry once if expired
-			const refreshedToken = await service.refreshAccessToken(env);
-			token = refreshedToken.token;
-			await repository.setAccessToken(refreshedToken.token, refreshedToken.expiresIn - 60);
+			token = await service.fetchToken(repository, env);
 			currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
 		}
 
-		return new Response(JSON.stringify(currentSong), {
+		if (!currentSong) {
+			return new Response(
+				JSON.stringify({
+					message: 'No song currently playing or unable to fetch song details.',
+					status: 204,
+				}),
+				{
+					headers: { 'Content-Type': 'application/json' },
+					status: 204,
+				}
+			);
+		}
+
+		return new Response(JSON.stringify({ status: 200, ...currentSong }), {
 			headers: { 'Content-Type': 'application/json' },
+			status: 200,
 		});
 	},
 } satisfies ExportedHandler<Env>;
