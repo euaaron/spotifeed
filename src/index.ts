@@ -36,16 +36,15 @@ export default {
 			return new Response(
 				JSON.stringify({
 					message: 'No song currently playing or unable to fetch song details.',
-					status: 204,
+					status: 'Not_Found',
 				}),
 				{
-					headers: { 'Content-Type': 'application/json' },
-					status: 204,
+					status: 200,
 				}
 			);
 		}
 
-		return new Response(JSON.stringify({ status: 200, ...currentSong }), {
+		return new Response(JSON.stringify({ status: "Success", ...currentSong }), {
 			headers: { 'Content-Type': 'application/json' },
 			status: 200,
 		});
