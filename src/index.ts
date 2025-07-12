@@ -11,42 +11,19 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
-import { SpotifyRepository } from './services/spotifyRepository';
-import { SpotifyService } from './services/spotifyService';
+import { OpenAPI } from './routes/_home';
+import { NowPlaying } from './routes/NowPlaying';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
-		const repository = new SpotifyRepository(env.aaroncarneiro_tokens);
-		const service = new SpotifyService();
+		const url = new URL(request.url);
+		const path = url.pathname;
 
-		let token = await repository.getAccessToken();
-
-		if (!token) {
-			token = await service.fetchToken(repository, env);
+		switch (path) {
+			case '/now-playing':
+				return await NowPlaying(env);
+			default:
+				return await OpenAPI();
 		}
-
-		let currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
-
-		if (!currentSong) {
-			token = await service.fetchToken(repository, env);
-			currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
-		}
-
-		if (!currentSong) {
-			return new Response(
-				JSON.stringify({
-					message: 'No song currently playing or unable to fetch song details.',
-					status: 'Not_Found',
-				}),
-				{
-					status: 200,
-				}
-			);
-		}
-
-		return new Response(JSON.stringify({ status: "Success", ...currentSong }), {
-			headers: { 'Content-Type': 'application/json' },
-			status: 200,
-		});
 	},
 } satisfies ExportedHandler<Env>;
