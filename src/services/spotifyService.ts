@@ -1,7 +1,9 @@
+import { SpotifyRepository } from './spotifyRepository';
+
 export interface SpotifyCurrentSong {
 	artists: {
 		name: string;
-		link: string;
+		href: string;
 	}[];
 	title: string;
 	album: {
@@ -11,14 +13,16 @@ export interface SpotifyCurrentSong {
 	isPlaying: boolean;
 	progress: number;
 	duration: number;
+	previewUrl?: string | null;
 	links: {
-		web: string;
+		href: string;
 		spotify: string;
 	};
 }
 
 interface SpotifyPayload {
 	item: {
+		preview_url: string | null;
 		href: string;
 		external_urls: { spotify: string };
 		uri: string;
@@ -50,7 +54,7 @@ export class SpotifyService {
 		const data = await res.json<SpotifyPayload>();
 
 		return {
-			artists: data.item.artists.map((a: any) => ({ name: a.name, link: a.external_urls.spotify })),
+			artists: data.item.artists.map((a: any) => ({ name: a.name, href: a.external_urls.spotify })),
 			title: data.item.name,
 			album: {
 				art: data.item.album.images[0].url,
@@ -60,13 +64,14 @@ export class SpotifyService {
 			progress: data.progress_ms,
 			duration: data.item.duration_ms,
 			links: {
-				web: data.item.external_urls.spotify,
+				href: data.item.external_urls.spotify,
 				spotify: data.item.uri,
 			},
+			previewUrl: data.item.preview_url,
 		};
 	}
 
-	async refreshAccessToken(env: Env): Promise<{ token: string; expiresIn: number }> {
+	private async refreshAccessToken(env: Env): Promise<{ token: string; expiresIn: number }> {
 		const clientId = await env.clientID.get();
 		const clientSecret = await env.clientSecret.get();
 
@@ -86,5 +91,11 @@ export class SpotifyService {
 
 		const data = await res.json<SpotifyAccessPayload>();
 		return { token: data.access_token, expiresIn: data.expires_in };
+	}
+
+	async fetchToken(repo: SpotifyRepository, env: Env): Promise<string> {
+		const token = await this.refreshAccessToken(env);
+		await repo.setAccessToken(token.token, token.expiresIn);
+		return token.token;
 	}
 }
