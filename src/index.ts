@@ -13,6 +13,7 @@
 
 import { OpenAPI } from './routes/_home';
 import { NowPlaying } from './routes/NowPlaying';
+import { NowPlayingPreview } from './routes/NowPlayingPreview';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -20,6 +21,8 @@ export default {
 		const path = url.pathname;
 
 		switch (path) {
+			case '/now-playing/preview':
+				return await NowPlayingPreview(env);
 			case '/now-playing':
 				return await NowPlaying(env);
 			default:

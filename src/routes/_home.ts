@@ -8,18 +8,18 @@ export async function OpenAPI(): Promise<Response> {
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<title>Aaron's Spotify Worker</title>
 				<style>
-          :root {
+         	:root {
             font-family: Arial, sans-serif;
-            }
-            body {
-              background-color: #14141b;
-              color: #f1f1f1;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: space-between;
-              height: 100vh;
-              margin: 0;
+          }
+          body {
+            background-color: #14141b;
+            color: #f1f1f1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            margin: 0;
 					}
 					a {
 						color: #788cca;
@@ -95,11 +95,15 @@ export async function OpenAPI(): Promise<Response> {
 					<h1>Aaron's Spotify Worker</h1>
 					<small>Powered by Cloudflare Workers and Spotify Web API</small>
 				</header>
+        <img src="/now-playing/preview" width="220px" height="50px" alt="Now Playing" />
 				<section>
 					<h2>Available Routes</h2>
 					<ul>
 						<li>
 							<a href="/now-playing">/now-playing</a> - Get my currently playing track on Spotify.
+						</li>
+            <li>
+							<a href="/now-playing/preview">/now-playing/preview</a> - Displays an SVG with my currently playing track on Spotify.
 						</li>
 						<li class="disabled">
 							<a href="/top-tracks">/top-tracks</a> - Get my top 10 tracks of the year.
