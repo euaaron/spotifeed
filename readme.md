@@ -1,4 +1,4 @@
-# AaronCarneiro.com - Spotify Worker
+# AaronCarneiro.com - Spotify API
 
 This repository contains a microservice resposible to perform actions with my Spotify Account, using the Spotify Web API.
 It runs as a Cloudflare Worker, that is a serverless compute service, similar to Azure functions or AWS Lambda.
@@ -17,8 +17,11 @@ It runs as a Cloudflare Worker, that is a serverless compute service, similar to
 
 - [x] /now-playing - return a json with the current track that I`m listening on Spotify.
 - [x] /now-playing/preview - return a SVG image with 220x50 (width x height) containing the album cover, music name and artists name. Clicking the album image will open it on Spotify.
-- [ ] /top-tracks - shows the top 10 tracks that I've listened most during the current MONTH.
-- [ ] /top-tracks/<YEAR> - shows the top 10 tracks that I've listened most during the desired YEAR.
+- [x] /most-played/tracks?year=2026&month=april - return my most played tracks ordered from most listened to less, filtered by year and/or month when provided.
+- [x] /most-played/albums - return my most played albums ordered from most listened to less.
+- [x] /most-played/artists - return my most played artists ordered from most listened to less.
+- [x] /most-played/genres - return my most played genres ordered from most listened to less.
+
 
 ## Author
 <a href="https://github.com/euaaron" target="_blank">

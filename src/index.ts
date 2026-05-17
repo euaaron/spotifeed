@@ -11,9 +11,11 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
-import { OpenAPI } from './routes/_home';
-import { NowPlaying } from './routes/NowPlaying';
-import { NowPlayingPreview } from './routes/NowPlayingPreview';
+import { OpenAPI } from './routes/openapi';
+import openapiSpec from './openapi.json';
+import { mostPlayedHandler } from './controllers/mostPlayedController';
+import { nowPlayingHandler, nowPlayingPreviewHandler } from './controllers/nowPlayingController';
+import { refreshTokenHandler, callbackHandler } from './controllers/authController';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -22,33 +24,53 @@ export default {
 		let response: Response = new Response('Not Found', { status: 404 });
 
 		switch (path) {
+			case '/openapi.json':
+				response = new Response(JSON.stringify(openapiSpec), {
+					headers: { 'Content-Type': 'application/json' },
+				});
+				break;
+			case '/most-played':
+			case '/most-played/tracks':
+			case '/most-played/albums':
+			case '/most-played/artists':
+			case '/most-played/genres':
+				response = await mostPlayedHandler(request, env);
+				break;
 			case '/now-playing/preview':
-				response = await NowPlayingPreview(env);
+				response = await nowPlayingPreviewHandler(request, env);
 				break;
 			case '/now-playing':
-				response = await NowPlaying(env);
+				response = await nowPlayingHandler(request, env);
 				break;
+            case '/refresh-token':
+                response = await refreshTokenHandler(request, env);
+                break;
+            case '/callback':
+                response = await callbackHandler(request, env);
+                break;
 			default:
 				response = await OpenAPI();
 		}
 
-		response.headers.set('Access-Control-Allow-Origin', '*');
-		response.headers.set('Access-Control-Allow-Methods', 'GET');
-		response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
-		response.headers.set('Cache-Control', 'no-cache');
-		response.headers.set('Pragma', 'no-cache');
-		response.headers.set('Expires', '0');
+		// Create a mutable copy of the response headers to avoid modifying immutable headers
+		const headers = new Headers(response.headers);
+		headers.set('Access-Control-Allow-Origin', '*');
+		headers.set('Access-Control-Allow-Methods', 'GET');
+		headers.set('Access-Control-Allow-Headers', 'Content-Type');
+		headers.set('Cache-Control', 'no-cache');
+		headers.set('Pragma', 'no-cache');
+		headers.set('Expires', '0');
 
 		if (request.method === 'OPTIONS') {
 			return new Response(null, {
-				headers: {
-					'Access-Control-Allow-Origin': '*',
-					'Access-Control-Allow-Methods': 'GET',
-					'Access-Control-Allow-Headers': 'Content-Type',
-				},
+				headers,
 			});
 		}
 
-		return response;
+		// Recreate the response with the mutable headers
+		return new Response(response.body, {
+			status: response.status,
+			headers,
+		});
 	},
 } satisfies ExportedHandler<Env>;

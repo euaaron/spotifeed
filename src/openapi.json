@@ -1,0 +1,367 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Aaron's Spotify API",
+    "version": "1.0.0",
+    "description": "OpenAPI spec for the Spotify API endpoints"
+  },
+  "components": {
+    "schemas": {
+      "SpotifyArtistRef": {
+        "type": "object",
+        "required": ["name", "href"],
+        "properties": {
+          "name": { "type": "string", "example": "Arctic Monkeys" },
+          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }
+        }
+      },
+      "SpotifyAlbumRef": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "example": "AM" },
+          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..." }
+        }
+      },
+      "SpotifyLinks": {
+        "type": "object",
+        "required": ["href", "spotify"],
+        "properties": {
+          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/track/123" },
+          "spotify": { "type": "string", "example": "spotify:track:123" }
+        }
+      },
+      "NowPlayingSong": {
+        "type": "object",
+        "required": ["artists", "title", "album", "isPlaying", "progress", "duration", "links"],
+        "properties": {
+          "artists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+          },
+          "title": { "type": "string", "example": "Do I Wanna Know?" },
+          "album": { "$ref": "#/components/schemas/SpotifyAlbumRef" },
+          "isPlaying": { "type": "boolean", "example": true },
+          "progress": { "type": "integer", "example": 91234 },
+          "duration": { "type": "integer", "example": 272960 },
+          "previewUrl": { "type": "string", "nullable": true, "example": "https://p.scdn.co/mp3-preview/..." },
+          "links": { "$ref": "#/components/schemas/SpotifyLinks" }
+        }
+      },
+      "MostPlayedTrackItem": {
+        "type": "object",
+        "required": ["artists", "title", "album", "duration", "links", "playCount", "firstPlayedAt", "lastPlayedAt"],
+        "properties": {
+          "artists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+          },
+          "title": { "type": "string", "example": "Do I Wanna Know?" },
+          "album": { "$ref": "#/components/schemas/SpotifyAlbumRef" },
+          "duration": { "type": "integer", "example": 272960 },
+          "previewUrl": { "type": "string", "nullable": true, "example": "https://p.scdn.co/mp3-preview/..." },
+          "links": { "$ref": "#/components/schemas/SpotifyLinks" },
+          "playCount": { "type": "integer", "example": 42 },
+          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-01T12:00:00.000Z" },
+          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T18:30:00.000Z" },
+          "popularity": { "type": "integer", "nullable": true, "example": 84 }
+        }
+      },
+      "MostPlayedAlbumItem": {
+        "type": "object",
+        "required": ["name", "artists", "playCount", "firstPlayedAt", "lastPlayedAt", "tracks"],
+        "properties": {
+          "name": { "type": "string", "example": "AM" },
+          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..." },
+          "artists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+          },
+          "links": { "$ref": "#/components/schemas/SpotifyLinks" },
+          "playCount": { "type": "integer", "example": 17 },
+          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-01T10:00:00.000Z" },
+          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T23:00:00.000Z" },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["title", "href"],
+              "properties": {
+                "title": { "type": "string", "example": "Do I Wanna Know?" },
+                "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/track/123" }
+              }
+            }
+          }
+        }
+      },
+      "MostPlayedArtistItem": {
+        "type": "object",
+        "required": ["name", "href", "genres", "playCount", "firstPlayedAt", "lastPlayedAt"],
+        "properties": {
+          "name": { "type": "string", "example": "Arctic Monkeys" },
+          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" },
+          "genres": { "type": "array", "items": { "type": "string" }, "example": ["indie rock", "modern rock"] },
+          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab6761610000e5eb..." },
+          "playCount": { "type": "integer", "example": 23 },
+          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-02T09:15:00.000Z" },
+          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T22:10:00.000Z" }
+        }
+      },
+      "MostPlayedGenreItem": {
+        "type": "object",
+        "required": ["name", "playCount", "artists", "firstPlayedAt", "lastPlayedAt"],
+        "properties": {
+          "name": { "type": "string", "example": "indie rock" },
+          "playCount": { "type": "integer", "example": 31 },
+          "artists": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+          },
+          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-03T08:00:00.000Z" },
+          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T21:45:00.000Z" }
+        }
+      },
+      "MostPlayedResponse": {
+        "type": "object",
+        "required": ["kind", "window", "filters", "items"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["tracks", "albums", "artists", "genres"] },
+          "window": { "type": "string", "example": "2026 / month 4" },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "year": { "type": "integer", "nullable": true, "example": 2026 },
+              "month": { "type": "integer", "nullable": true, "example": 4 }
+            }
+          },
+          "items": { "type": "array" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/now-playing": {
+      "get": {
+        "summary": "Get current playing track",
+        "responses": {
+          "200": {
+            "description": "Track found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NowPlayingSong" },
+                "example": {
+                  "artists": [{ "name": "Arctic Monkeys", "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }],
+                  "title": "Do I Wanna Know?",
+                  "album": { "name": "AM", "art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ..." },
+                  "isPlaying": true,
+                  "progress": 91234,
+                  "duration": 272960,
+                  "previewUrl": null,
+                  "links": { "href": "https://open.spotify.com/track/123", "spotify": "spotify:track:123" }
+                }
+              }
+            }
+          },
+          "404": { "description": "No track found" }
+        }
+      }
+    },
+    "/now-playing/preview": {
+      "get": {
+        "summary": "Get SVG badge for current playing track",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Variant of the badge (e.g., rounded)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": { "type": "string" },
+                "example": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"50\"></svg>"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/most-played": {
+      "get": {
+        "summary": "Get most played tracks",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": { "type": "integer" },
+            "description": "Filter plays by year"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter plays by month name or number"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered play counts for tracks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/MostPlayedTrackItem" }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "kind": "tracks",
+                  "window": "2026 / month 4",
+                  "filters": { "year": 2026, "month": 4 },
+                  "items": [
+                    {
+                      "artists": [{ "name": "Arctic Monkeys", "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }],
+                      "title": "Do I Wanna Know?",
+                      "album": { "name": "AM", "art": "https://i.scdn.co/image/ab67616d0000b2733f0c..." },
+                      "duration": 272960,
+                      "previewUrl": null,
+                      "links": { "href": "https://open.spotify.com/track/123", "spotify": "spotify:track:123" },
+                      "playCount": 12,
+                      "firstPlayedAt": "2026-04-01T12:00:00.000Z",
+                      "lastPlayedAt": "2026-04-30T18:30:00.000Z",
+                      "popularity": 84
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/most-played/tracks": {
+      "get": {
+        "summary": "Get most played tracks",
+        "responses": {
+          "200": {
+            "description": "Ordered play counts for tracks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/MostPlayedTrackItem" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/most-played/albums": {
+      "get": {
+        "summary": "Get most played albums",
+        "responses": {
+          "200": {
+            "description": "Ordered play counts for albums",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/MostPlayedAlbumItem" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/most-played/artists": {
+      "get": {
+        "summary": "Get most played artists",
+        "responses": {
+          "200": {
+            "description": "Ordered play counts for artists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/MostPlayedArtistItem" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/most-played/genres": {
+      "get": {
+        "summary": "Get most played genres",
+        "responses": {
+          "200": {
+            "description": "Ordered play counts for genres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/MostPlayedGenreItem" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { SpotifyRepository } from './spotifyRepository';
+import { imageUrlToBase64 } from '../utils/image';
 
 export interface SpotifyCurrentSong {
 	artists: {
@@ -44,29 +45,6 @@ interface SpotifyAccessPayload {
 }
 
 export class SpotifyService {
-	// NEW: Helper method to fetch the album art and convert it to a Base64 Data URI
-	private async convertImageUrlToBase64(url: string): Promise<string> {
-		try {
-			const response = await fetch(url);
-			if (!response.ok) return url; // Fallback to original URL if fetch fails
-
-			// Get the content type (e.g., image/jpeg or image/png)
-			const contentType = response.headers.get('content-type') || 'image/jpeg';
-			
-			// Read response as ArrayBuffer
-			const buffer = await response.arrayBuffer();
-			
-			// Convert ArrayBuffer to binary string, then to Base64 encoding
-			const binary = String.fromCharCode(...new Uint8Array(buffer));
-			const base64 = btoa(binary);
-
-			return `data:${contentType};base64,${base64}`;
-		} catch (error) {
-			console.error('Failed to convert image to base64:', error);
-			return url; // Fallback to original URL on network errors
-		}
-	}
-
 	async fetchCurrentPlaying(accessToken: string, nowPlayingURI: string): Promise<SpotifyCurrentSong | null> {
 		const res = await fetch(nowPlayingURI, {
 			headers: { Authorization: `Bearer ${accessToken}` },
@@ -80,7 +58,7 @@ export class SpotifyService {
 		const rawArtUrl = data.item.album.images[0].url;
 		
 		// CHANGED: Convert the URL to a Base64 data string before returning
-		const base64Art = await this.convertImageUrlToBase64(rawArtUrl);
+		const base64Art = await imageUrlToBase64(rawArtUrl);
 
 		return {
 			artists: data.item.artists.map((a: any) => ({ name: a.name, href: a.external_urls.spotify })),
