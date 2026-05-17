@@ -16,6 +16,7 @@ import openapiSpec from './openapi.json';
 import { mostPlayedHandler } from './controllers/mostPlayedController';
 import { nowPlayingHandler, nowPlayingPreviewHandler } from './controllers/nowPlayingController';
 import { refreshTokenHandler, callbackHandler } from './controllers/authController';
+import { healthHandler, healthDetailsHandler } from './controllers/healthController';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -24,6 +25,12 @@ export default {
 		let response: Response = new Response('Not Found', { status: 404 });
 
 		switch (path) {
+			case '/health':
+				response = await healthHandler(request);
+				break;
+			case '/health/details':
+				response = await healthDetailsHandler(request, env);
+				break;
 			case '/openapi.json':
 				response = new Response(JSON.stringify(openapiSpec), {
 					headers: { 'Content-Type': 'application/json' },

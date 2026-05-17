@@ -136,10 +136,83 @@
           },
           "items": { "type": "array" }
         }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status", "service", "timestamp"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok"], "example": "ok" },
+          "service": { "type": "string", "example": "spotify-worker" },
+          "timestamp": { "type": "string", "format": "date-time", "example": "2026-05-17T14:35:00.000Z" }
+        }
+      },
+      "SpotifyConnectionHealth": {
+        "type": "object",
+        "required": ["status", "reachable", "authorized", "httpStatus", "message"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok", "needs_attention"], "example": "ok" },
+          "reachable": { "type": "boolean", "example": true },
+          "authorized": { "type": "boolean", "example": true },
+          "httpStatus": { "type": "integer", "nullable": true, "example": 200 },
+          "message": { "type": "string", "example": "Spotify API is reachable and token is valid." },
+          "recommendedAction": {
+            "type": "string",
+            "nullable": true,
+            "example": "Refresh the token and verify granted scopes."
+          }
+        }
+      },
+      "HealthDetailsResponse": {
+        "type": "object",
+        "required": ["status", "service", "timestamp", "spotify"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok", "degraded"], "example": "ok" },
+          "service": { "type": "string", "example": "spotify-worker" },
+          "timestamp": { "type": "string", "format": "date-time", "example": "2026-05-17T14:35:00.000Z" },
+          "spotify": { "$ref": "#/components/schemas/SpotifyConnectionHealth" }
+        }
       }
     }
   },
   "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check API availability",
+        "responses": {
+          "200": {
+            "description": "API is available",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/details": {
+      "get": {
+        "summary": "Check API and Spotify connection health",
+        "responses": {
+          "200": {
+            "description": "API and Spotify connection are healthy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthDetailsResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "API is available but Spotify needs attention",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthDetailsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/now-playing": {
       "get": {
         "summary": "Get current playing track",

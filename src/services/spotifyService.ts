@@ -44,7 +44,85 @@ interface SpotifyAccessPayload {
 	expires_in: number;
 }
 
+export type SpotifyConnectionHealth = {
+	status: 'ok' | 'needs_attention';
+	reachable: boolean;
+	authorized: boolean;
+	httpStatus: number | null;
+	message: string;
+	recommendedAction?: string;
+};
+
 export class SpotifyService {
+	async checkConnection(accessToken: string, nowPlayingURI: string): Promise<SpotifyConnectionHealth> {
+		try {
+			const res = await fetch(nowPlayingURI, {
+				headers: { Authorization: `Bearer ${accessToken}` },
+			});
+
+			if (res.status === 200 || res.status === 204) {
+				return {
+					status: 'ok',
+					reachable: true,
+					authorized: true,
+					httpStatus: res.status,
+					message: 'Spotify API is reachable and token is valid.',
+				};
+			}
+
+			if (res.status === 401 || res.status === 403) {
+				return {
+					status: 'needs_attention',
+					reachable: true,
+					authorized: false,
+					httpStatus: res.status,
+					message: 'Spotify denied access for the current token.',
+					recommendedAction: 'Refresh the token and verify granted scopes.',
+				};
+			}
+
+			if (res.status >= 500) {
+				return {
+					status: 'needs_attention',
+					reachable: false,
+					authorized: true,
+					httpStatus: res.status,
+					message: 'Spotify API is temporarily unavailable.',
+					recommendedAction: 'Retry shortly and check Spotify service status.',
+				};
+			}
+
+			if (res.status === 429) {
+				return {
+					status: 'needs_attention',
+					reachable: true,
+					authorized: true,
+					httpStatus: res.status,
+					message: 'Spotify API rate limit reached.',
+					recommendedAction: 'Reduce request rate and retry after backoff.',
+				};
+			}
+
+			return {
+				status: 'needs_attention',
+				reachable: true,
+				authorized: true,
+				httpStatus: res.status,
+				message: 'Spotify API responded unexpectedly.',
+				recommendedAction: 'Review Spotify API docs and token configuration.',
+			};
+		} catch {
+			return {
+				status: 'needs_attention',
+				reachable: false,
+				authorized: false,
+				httpStatus: null,
+				message: 'Spotify API is unreachable.',
+				recommendedAction: 'Check outbound network access and Spotify endpoint configuration.',
+			};
+		}
+	}
+
 	async fetchCurrentPlaying(accessToken: string, nowPlayingURI: string): Promise<SpotifyCurrentSong | null> {
 		const res = await fetch(nowPlayingURI, {
 			headers: { Authorization: `Bearer ${accessToken}` },
