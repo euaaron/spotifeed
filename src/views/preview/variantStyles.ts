@@ -1,11 +1,11 @@
 export type VariantStyle = {
-    innerPaddingRem: number; // rem
-    paddingRightRem: number; // rem
-    maxWidthRem?: number; // rem
+    innerPaddingRem: number;
+    paddingRightRem: number;
+    maxWidthRem?: number;
     imageShape: 'circle' | 'rounded' | 'square';
-    imageRxRem?: number; // rem (used when imageShape is 'rounded')
-    badgeRx?: 'half' | number; // 'half' means svgHeight/2, otherwise rem value
-    gapBetweenImageAndText?: number; // px
+    imageRxRem?: number;
+    badgeRx?: 'half' | number;
+    gapBetweenImageAndText?: number;
 };
 
 export const variantStyles: Record<string, VariantStyle> = {
@@ -26,7 +26,7 @@ export const variantStyles: Record<string, VariantStyle> = {
         badgeRx: 'half',
         gapBetweenImageAndText: 10,
     },
-    compact: {
+    square: {
         innerPaddingRem: 0,
         paddingRightRem: 1.5,
         maxWidthRem: 24,
