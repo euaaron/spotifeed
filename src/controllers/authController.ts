@@ -1,33 +1,37 @@
+const DEFAULT_SPOTIFY_SCOPES = [
+  'user-read-currently-playing',
+  'user-read-playback-state',
+  'user-read-recently-played',
+];
+
+async function getSpotifyScopes(env: Env): Promise<string[]> {
+  const configuredScopes = await env.spotifeed_tokens.get('spotify_scopes');
+  const scopes = (configuredScopes ?? '')
+    .split(/[\s,]+/)
+    .map((scope) => scope.trim())
+    .filter(Boolean);
+
+  return scopes.length ? [...new Set(scopes)] : DEFAULT_SPOTIFY_SCOPES;
+}
+
 export async function refreshTokenHandler(request: Request, env: Env): Promise<Response> {
-	if (request.method !== 'GET') {
-		return new Response('Method Not Allowed', { status: 405 });
-	}
+  if (request.method !== 'GET') {
+    return new Response('Method Not Allowed', { status: 405 });
+  }
 
-	const clientId = await env.clientID.get();
+  const clientId = await env.clientID.get();
+  const scopes = await getSpotifyScopes(env);
 
-	const scopes = [
-		'user-read-currently-playing',
-		'user-read-playback-state',
-		'user-read-recently-played',
-		'user-top-read',
-		'user-library-read',
-		'user-follow-read',
-		'playlist-read-private',
-		'playlist-read-collaborative',
-		'playlist-modify-public',
-		'playlist-modify-private',
-	];
+  const params = new URLSearchParams({
+    client_id: clientId,
+    response_type: 'code',
+    redirect_uri: await env.redirectUri.get(),
+    scope: scopes.join(' '),
+  });
 
-	const params = new URLSearchParams({
-		client_id: clientId,
-		response_type: 'code',
-		redirect_uri: await env.redirectUri.get(),
-		scope: scopes.join(' '),
-	});
+  const authorizeUrl = `https://accounts.spotify.com/authorize?${params.toString()}`;
 
-	const authorizeUrl = `https://accounts.spotify.com/authorize?${params.toString()}`;
-
-	return Response.redirect(authorizeUrl, 302);
+  return Response.redirect(authorizeUrl, 302);
 }
 
 interface SpotifyTokenResponse {
