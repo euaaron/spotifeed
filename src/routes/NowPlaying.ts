@@ -22,21 +22,15 @@ export async function NowPlaying(env: Env): Promise<Response> {
 		return new Response(
 			JSON.stringify({
 				message: 'No song currently playing or unable to fetch song details.',
-				status: 'Not_Found',
+				status: 404,
 			}),
-			{
-				status: 200,
-			}
 		);
 	}
 
 	return new Response(JSON.stringify({ status: 'Success', ...currentSong }), {
 		headers: { 
-			"Content-Type": "application/json",
-			"Access-Control-Allow-Headers": "Content-Type",
-			"Access-Control-Allow-Origin": "*",
-			"Access-Control-Allow-Methods": "GET"
+			"Content-Type": "application/json"
 		 },
-		status: 200,
+		 status: 200
 	});
 }

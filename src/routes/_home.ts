@@ -8,7 +8,7 @@ export async function OpenAPI(): Promise<Response> {
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<title>Aaron's Spotify Worker</title>
 				<style>
-         	:root {
+          :root {
             font-family: Arial, sans-serif;
           }
           body {
@@ -95,14 +95,14 @@ export async function OpenAPI(): Promise<Response> {
 					<h1>Aaron's Spotify Worker</h1>
 					<small>Powered by Cloudflare Workers and Spotify Web API</small>
 				</header>
-        <img src="/now-playing/preview" width="220px" height="50px" alt="Now Playing" />
+        		<img src="/now-playing/preview" width="220px" height="50px" alt="Now Playing" />
 				<section>
 					<h2>Available Routes</h2>
 					<ul>
 						<li>
 							<a href="/now-playing">/now-playing</a> - Get my currently playing track on Spotify.
 						</li>
-            <li>
+            			<li>
 							<a href="/now-playing/preview">/now-playing/preview</a> - Displays an SVG with my currently playing track on Spotify.
 						</li>
 						<li class="disabled">
@@ -114,14 +114,11 @@ export async function OpenAPI(): Promise<Response> {
 			</body>
 		</html>
 		`,
-		{ 
-			status: 200, 
-			headers: { 
-				"Content-Type": "text/html", 
-				"Access-Control-Allow-Headers": "Content-Type",
-				"Access-Control-Allow-Origin": "*",
-				"Access-Control-Allow-Methods": "GET"
-			} 
-		}
+		{
+			status: 200,
+			headers: {
+				'Content-Type': 'text/html',
+			},
+		},
 	);
 }

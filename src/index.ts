@@ -19,14 +19,38 @@ export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
 		const path = url.pathname;
+		let response: Response = new Response('Not Found', { status: 404 });
 
 		switch (path) {
 			case '/now-playing/preview':
-				return await NowPlayingPreview(env);
+				response = await NowPlayingPreview(env);
+				response.status = 200;
+				break;
 			case '/now-playing':
-				return await NowPlaying(env);
+				response = await NowPlaying(env);
+				break;
 			default:
-				return await OpenAPI();
+				response = await OpenAPI();
+				response.status = 200;
 		}
+
+		response.headers.set('Access-Control-Allow-Origin', '*');
+		response.headers.set('Access-Control-Allow-Methods', 'GET');
+		response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
+		response.headers.set('Cache-Control', 'no-cache');
+		response.headers.set('Pragma', 'no-cache');
+		response.headers.set('Expires', '0');
+
+		if (request.method === 'OPTIONS') {
+			return new Response(null, {
+				headers: {
+					'Access-Control-Allow-Origin': '*',
+					'Access-Control-Allow-Methods': 'GET',
+					'Access-Control-Allow-Headers': 'Content-Type',
+				},
+			});
+		}
+
+		return response;
 	},
 } satisfies ExportedHandler<Env>;

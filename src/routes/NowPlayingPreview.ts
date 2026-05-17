@@ -50,9 +50,6 @@ export async function NowPlayingPreview(env: Env): Promise<Response> {
 		{
 			headers: { 
 				"Content-Type": "image/svg+xml",
-				"Access-Control-Allow-Headers": "Content-Type",
-				"Access-Control-Allow-Origin": "*",
-				"Access-Control-Allow-Methods": "GET"
 			},
 		}
 	);
