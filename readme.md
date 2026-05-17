@@ -1,7 +1,11 @@
 # AaronCarneiro.com - Spotify Worker
 
 This repository contains a microservice resposible to perform actions with my Spotify Account, using the Spotify Web API.
-It runs as a Cloudflare Worker, that is a serverless compute service, just like an Azure function or an AWS Lambda.
+It runs as a Cloudflare Worker, that is a serverless compute service, similar to Azure functions or AWS Lambda.
+
+# Preview
+
+![If you are reading this, I'm not listening to anything at the moment, come back later and check again.](https://spotify.api.aaroncarneiro.com/now-playing/preview)
 
 ## Technologies
 
