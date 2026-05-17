@@ -5,7 +5,9 @@ It runs as a Cloudflare Worker, that is a serverless compute service, similar to
 
 # Preview
 
-![If you are reading this, I'm not listening to anything at the moment, come back later and check again.](https://spotify.api.aaroncarneiro.com/now-playing/preview)
+![Compact](https://spotify.api.aaroncarneiro.com/now-playing/preview?type=compact)
+![Default](https://spotify.api.aaroncarneiro.com/now-playing/preview?v=4)
+![Rounded](https://spotify.api.aaroncarneiro.com/now-playing/preview?type=rounded)
 
 ## Technologies
 
