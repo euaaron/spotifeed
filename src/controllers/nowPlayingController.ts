@@ -1,9 +1,10 @@
 import { SpotifyRepository } from '../services/spotifyRepository';
 import { SpotifyService, SpotifyCurrentSong } from '../services/spotifyService';
 import { renderNowPlayingPreview } from '../views/preview/renderer';
+import { imageUrlToBase64 } from '../utils/image';
 
 async function getCurrentSong(env: Env): Promise<SpotifyCurrentSong | null> {
-    const repository = new SpotifyRepository(env.aaroncarneiro_tokens);
+    const repository = new SpotifyRepository(env.spotifeed_tokens);
     const service = new SpotifyService();
 
     let token = await repository.getAccessToken();
@@ -12,11 +13,12 @@ async function getCurrentSong(env: Env): Promise<SpotifyCurrentSong | null> {
         token = await service.fetchToken(repository, env);
     }
 
-    let currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
+    const nowPlayingURI = `${env.spotifyAPI}/me/player/currently-playing`;
+    let currentSong = await service.fetchCurrentPlaying(token, nowPlayingURI);
 
     if (!currentSong) {
         token = await service.fetchToken(repository, env);
-        currentSong = await service.fetchCurrentPlaying(token, env.nowPlayingURI);
+        currentSong = await service.fetchCurrentPlaying(token, nowPlayingURI);
     }
 
     return currentSong ?? null;
@@ -59,7 +61,16 @@ export async function nowPlayingPreviewHandler(request: Request, env: Env): Prom
     const qs = new URL(request.url).searchParams;
     const variant = qs.get('type') ?? qs.get('variant') ?? 'default';
 
-    const svg = renderNowPlayingPreview(currentSong, { variant });
+    let previewSong = currentSong;
+    const artUrl = currentSong.album?.art;
+    if (artUrl && !artUrl.startsWith('data:')) {
+        const dataUrl = await imageUrlToBase64(artUrl);
+        if (dataUrl && dataUrl.startsWith('data:')) {
+            previewSong = { ...currentSong, album: { ...(currentSong.album ?? {}), art: dataUrl } };
+        }
+    }
+
+    const svg = renderNowPlayingPreview(previewSong, { variant });
 
     return new Response(svg, {
         headers: { 'Content-Type': 'image/svg+xml' },

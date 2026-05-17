@@ -1,0 +1,70 @@
+/**
+ * Example Wrangler configuration
+ *
+ * Copy this file to `wrangler.jsonc` and fill in your real values.
+ * Do not commit `wrangler.jsonc` — it should stay local only.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "spotify",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-07-12",
+	"observability": {
+		"enabled": true
+	},
+	"kv_namespaces": [
+		{
+			"binding": "spotifeed_tokens",
+			"id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+		}
+	],
+
+	/**
+	 * Environment Variables
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
+	 */
+	"vars": {
+		"spotifyAPI": "https://api.spotify.com/v1",
+		"spotifyAuth": "https://accounts.spotify.com/api/token"
+	},
+
+	"secrets_store_secrets": [
+		{
+			"binding": "clientID",
+			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
+			"secret_name": "SPOTIFY_CLIENT_ID"
+		},
+		{
+			"binding": "clientSecret",
+			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
+			"secret_name": "SPOTIFY_CLIENT_SECRET"
+		},
+		{
+			"binding": "refreshToken",
+			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
+			"secret_name": "SPOTIFY_REFRESH_TOKEN"
+		},
+		{
+			"binding": "redirectUri",
+			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
+			"secret_name": "SPOTIFY_REDIRECT_URI"
+		}
+	]
+
+	/**
+	 * Note: Use secrets to store sensitive data.
+	 * https://developers.cloudflare.com/workers/configuration/secrets/
+	 */
+
+	/**
+	 * Static Assets
+	 * https://developers.cloudflare.com/workers/static-assets/binding/
+	 */
+	// "assets": { "directory": "./public/", "binding": "ASSETS" },
+
+	/**
+	 * Service Bindings (communicate between multiple Workers)
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
+	 */
+	// "services": [{ "binding": "MY_SERVICE", "service": "my-service" }]
+}

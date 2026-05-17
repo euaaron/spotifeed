@@ -45,7 +45,7 @@ function normalizeKind(value: string | undefined): MostPlayedKind {
 }
 
 async function getAccessToken(env: Env): Promise<string> {
-	const repository = new SpotifyRepository(env.aaroncarneiro_tokens);
+	const repository = new SpotifyRepository(env.spotifeed_tokens);
 	const service = new SpotifyService();
 
 	let token = await repository.getAccessToken();
@@ -86,7 +86,7 @@ export async function mostPlayedHandler(request: Request, env: Env): Promise<Res
 	if (month) filters.month = month;
 
 	const token = await getAccessToken(env);
-	const analytics = new SpotifyAnalyticsService();
+	const analytics = new SpotifyAnalyticsService(env);
 
 	let items: unknown[] = [];
 	switch (kind) {

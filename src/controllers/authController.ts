@@ -21,7 +21,7 @@ export async function refreshTokenHandler(request: Request, env: Env): Promise<R
 	const params = new URLSearchParams({
 		client_id: clientId,
 		response_type: 'code',
-		redirect_uri: env.spotifyRedirectUri,
+		redirect_uri: await env.redirectUri.get(),
 		scope: scopes.join(' '),
 	});
 
@@ -56,7 +56,7 @@ export async function callbackHandler(request: Request, env: Env): Promise<Respo
 		const body = new URLSearchParams({
 			grant_type: 'authorization_code',
 			code,
-			redirect_uri: env.spotifyRedirectUri,
+			redirect_uri: await env.redirectUri.get(),
 			client_id: await env.clientID.get(),
 			client_secret: await env.clientSecret.get(),
 		});

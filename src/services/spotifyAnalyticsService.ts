@@ -107,9 +107,6 @@ type SpotifyArtistsResponse = {
 	artists: SpotifyArtist[];
 };
 
-const recentlyPlayedURI = 'https://api.spotify.com/v1/me/player/recently-played';
-const artistsByIdsURI = 'https://api.spotify.com/v1/artists';
-
 function buildPlayWindowLabel(filters: MostPlayedFilters): string {
 	const parts: string[] = [];
 	if (filters.year) parts.push(String(filters.year));
@@ -171,13 +168,18 @@ async function embedTrackArt(item: TrackHistoryItem): Promise<TrackHistoryItem> 
 }
 
 export class SpotifyAnalyticsService {
+	private spotifyAPI: string;
+
+	constructor(env: Env) {
+		this.spotifyAPI = env.spotifyAPI;
+	}
 	async fetchAccessiblePlayHistory(accessToken: string): Promise<SpotifyRecentPlay[]> {
 		const items: SpotifyRecentPlay[] = [];
 		let cursorBefore: string | undefined;
 		let pageCount = 0;
 
 		while (pageCount < 200) {
-			const url = new URL(recentlyPlayedURI);
+			const url = new URL(`${this.spotifyAPI}/me/player/recently-played`);
 			url.searchParams.set('limit', '50');
 			if (cursorBefore) url.searchParams.set('before', cursorBefore);
 
@@ -206,7 +208,7 @@ export class SpotifyAnalyticsService {
 			const batch = uniqueIds.slice(index, index + 50);
 			if (!batch.length) continue;
 
-			const url = new URL(artistsByIdsURI);
+			const url = new URL(`${this.spotifyAPI}/artists`);
 			url.searchParams.set('ids', batch.join(','));
 
 			const response = await fetchJson<SpotifyArtistsResponse>(url.toString(), accessToken);

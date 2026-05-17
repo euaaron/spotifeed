@@ -37,7 +37,7 @@ export async function healthDetailsHandler(request: Request, env: Env): Promise<
 		return new Response('Method Not Allowed', { status: 405 });
 	}
 
-	const repository = new SpotifyRepository(env.aaroncarneiro_tokens);
+	const repository = new SpotifyRepository(env.spotifeed_tokens);
 	const service = new SpotifyService();
 	let spotify: SpotifyConnectionHealth;
 
@@ -46,7 +46,8 @@ export async function healthDetailsHandler(request: Request, env: Env): Promise<
 		if (!token) {
 			token = await service.fetchToken(repository, env);
 		}
-		spotify = await service.checkConnection(token, env.nowPlayingURI);
+		const nowPlayingURI = `${env.spotifyAPI}/me/player/currently-playing`;
+		spotify = await service.checkConnection(token, nowPlayingURI);
 	} catch {
 		spotify = {
 			status: 'needs_attention',
