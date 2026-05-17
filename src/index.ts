@@ -59,7 +59,6 @@ export default {
 				response = await OpenAPI();
 		}
 
-		// Create a mutable copy of the response headers to avoid modifying immutable headers
 		const headers = new Headers(response.headers);
 		headers.set('Access-Control-Allow-Origin', '*');
 		headers.set('Access-Control-Allow-Methods', 'GET');
@@ -74,7 +73,6 @@ export default {
 			});
 		}
 
-		// Recreate the response with the mutable headers
 		return new Response(response.body, {
 			status: response.status,
 			headers,

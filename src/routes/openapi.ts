@@ -1,5 +1,4 @@
 export async function OpenAPI(): Promise<Response> {
-    // Serve a Swagger UI that consumes the local openapi.json
     const html = `
     <!doctype html>
     <html lang="en">

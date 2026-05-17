@@ -132,17 +132,15 @@ export class SpotifyService {
 
 		const data = await res.json<SpotifyPayload>();
 		
-		// Get the raw CDN url from the payload
 		const rawArtUrl = data.item.album.images[0].url;
 		
-		// CHANGED: Convert the URL to a Base64 data string before returning
 		const base64Art = await imageUrlToBase64(rawArtUrl);
 
 		return {
 			artists: data.item.artists.map((a: any) => ({ name: a.name, href: a.external_urls.spotify })),
 			title: data.item.name,
 			album: {
-				art: base64Art, // Embedded directly into the payload
+				art: base64Art,
 				name: data.item.album.name,
 			},
 			isPlaying: data.is_playing,
