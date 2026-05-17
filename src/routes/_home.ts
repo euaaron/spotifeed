@@ -114,6 +114,14 @@ export async function OpenAPI(): Promise<Response> {
 			</body>
 		</html>
 		`,
-		{ status: 200, headers: { 'Content-Type': 'text/html' } }
+		{ 
+			status: 200, 
+			headers: { 
+				"Content-Type": "text/html", 
+				"Access-Control-Allow-Headers": "Content-Type",
+				"Access-Control-Allow-Origin": "*",
+				"Access-Control-Allow-Methods": "GET"
+			} 
+		}
 	);
 }

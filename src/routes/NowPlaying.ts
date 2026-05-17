@@ -31,7 +31,12 @@ export async function NowPlaying(env: Env): Promise<Response> {
 	}
 
 	return new Response(JSON.stringify({ status: 'Success', ...currentSong }), {
-		headers: { 'Content-Type': 'application/json' },
+		headers: { 
+			"Content-Type": "application/json",
+			"Access-Control-Allow-Headers": "Content-Type",
+			"Access-Control-Allow-Origin": "*",
+			"Access-Control-Allow-Methods": "GET"
+		 },
 		status: 200,
 	});
 }
