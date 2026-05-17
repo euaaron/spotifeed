@@ -24,14 +24,12 @@ export default {
 		switch (path) {
 			case '/now-playing/preview':
 				response = await NowPlayingPreview(env);
-				response.status = 200;
 				break;
 			case '/now-playing':
 				response = await NowPlaying(env);
 				break;
 			default:
 				response = await OpenAPI();
-				response.status = 200;
 		}
 
 		response.headers.set('Access-Control-Allow-Origin', '*');
