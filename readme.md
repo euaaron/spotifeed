@@ -1,96 +1,148 @@
 # Spotifeed
 
-`API` `Cloudflare Worker` `Spotify Web API` `Typescript`
+`API` `Cloudflare Worker` `Spotify Web API` `TypeScript`
 
-This repository was created as a personal project to create a bridge between my Spotify account, using the Spotify Web API, and my personal projects. This way I can display my Spotify data in different projects without having to rewrite it.
+![GitHub](https://img.shields.io/github/license/euaaron/spotifeed?style=flat-square)
 
-It was initially created as a node.js express server, but now I have fully converted  it to a Cloudflare Worker, a free serverless compute service, similar to Azure functions or AWS Lambda, provided by Cloudflare.
+Spotifeed is a Cloudflare Worker that exposes Spotify data through a small HTTP API. It was built to bridge a Spotify account with other personal projects so the same data can be reused without reimplementing the Spotify integration each time.
 
-## Dependencies
+The worker currently provides:
 
-- Typescript
+- a now-playing JSON endpoint
+- an SVG preview badge for the currently playing track
+- most-played endpoints for tracks, albums, artists, and genres
+- health checks for the worker and the Spotify connection
+- a Swagger UI entry point and an OpenAPI document
+
+## Requirements
+
+- Node.js
 - Wrangler
+- A Cloudflare account
+- A Spotify developer app
 
-A Cloudflare account is also needed so you can deploy the worker.
+## Setup
 
-## Preview
+1. Install dependencies.
 
-I have created a Now Playing SVG "badge" to preview the current song I am listening on Spotify, so I can display on Markdown files like this one.
-
-> If you can't see the preview bellow, it is because I am not listening to anything at the moment.
-
-The current available preview types are:
-
-![Default](https://spotify.api.aaroncarneiro.com/now-playing/preview?v=4)
-```md
-![Default](https://<YOUR_DOMAIN>/now-playing/preview?v=1)
-```
-> This `?v=1` is a workaround to bypass GitHub image caching and display the badge with the newest data. Do it on websites that force caching images, so your badge is always updated. **- Variants don't need it because the query `?type=<variant>` is enough to do the trick.**
-
-![Square](https://spotify.api.aaroncarneiro.com/now-playing/preview?type=square)
-```md
-![Square variant](https://<YOUR_DOMAIN>/now-playing/preview?type=square)
+```bash
+npm install
 ```
 
-![Rounded](https://spotify.api.aaroncarneiro.com/now-playing/preview?type=rounded)
-```md
-![Rounded variant](https://<YOUR_DOMAIN>/now-playing/preview?type=rounded)
-```
+2. Copy `wrangler.example.jsonc` to `wrangler.jsonc`.
 
-
-> Unfortunately, when displaying on GitHub's markdown, sometimes the badge may not render the album cover image... but you can still use this badge on html files, or create your own using the data from `/now-playing` route.
-
-## Usage
-
-### Environment Variables
-
-Copy `wrangler.example.jsonc` to `wrangler.jsonc` and fill in your real values. Do not commit `wrangler.jsonc` — it is ignored by this repository. Check https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables for more information regarding how Cloudflare Worker variables work.
-
-#### Local Variables
-
-Before getting started you will need to setup a few environment variables on Cloudflare and create a Spotify app at https://developer.spotify.com/.
-
-- `spotifyAPI`: base Spotify Web API URL (default: `https://api.spotify.com/v1`).
-- `spotifyAuth`: Spotify auth token endpoint (default: `https://accounts.spotify.com/api/token`).
-
-#### Cloudflare Secrets Store
-
-Those are top secret environment variables that we should store at Cloudflare Secrets Store. The app will get the values async from there, avoiding exposing them publicly.
-
-- `clientID`: Spotify client id.
-- `clientSecret`: Spotify client secret.
-- `redirectUri`: Redirect URI registered in your Spotify app.
-- `refreshToken`: Spotify refresh token.
-
-> To get the refresh token, simply fill all other environment variables, deploy the application and go to <YOUR_SPOTIFEED_URL>/refresh-token. Copy the refresh token value, go to Cloudflare Secrets Store, create a new secret with the name `refreshToken` and paste the value there.
-
-#### Local config file
-
-1. Copy `wrangler.example.jsonc` to `wrangler.jsonc`:
-
-```
+```bash
 cp wrangler.example.jsonc wrangler.jsonc
 ```
 
-2. Fill `wrangler.jsonc` with your real `kv` ids, `secrets_store_secrets.store_id` and any other sensitive values.
+3. Fill in the real Cloudflare and Spotify values in `wrangler.jsonc`.
 
-3. Never commit `wrangler.jsonc` — it's already added to `.gitignore`.
+- KV namespace binding: `spotifeed_tokens`
+- Secrets Store bindings: `clientID`, `clientSecret`, `refreshToken`, `redirectUri`
+- Public vars: `spotifyAPI`, `spotifyAuth`
 
-### Routes
+4. Create the Spotify app redirect URI so it matches the worker callback route.
 
-- [x] /now-playing - return a json with the current track that I`m listening on Spotify.
-- [x] /now-playing/preview - return a SVG image with 220x50 (width x height) containing the album cover, music name and artists name. Clicking the album image will open it on Spotify.
-- [x] /most-played/tracks?year=2026&month=april - return my most played tracks ordered from most listened to less, filtered by year and/or month when provided.
-- [x] /most-played/albums - return my most played albums ordered from most listened to less.
-- [x] /most-played/artists - return my most played artists ordered from most listened to less.
-- [x] /most-played/genres - return my most played genres ordered from most listened to less.
+- The OAuth callback handled by this worker is `/callback`.
 
+5. Keep `wrangler.jsonc` local.
+
+- The example config is safe to commit.
+- The real config should stay out of version control.
+
+## Running Locally
+
+```bash
+npm run dev
+```
+
+Wrangler serves the worker locally at `http://localhost:8787` by default.
+
+If you change bindings or secrets, regenerate the worker types with:
+
+```bash
+npm run cf-typegen
+```
+
+## Authentication Flow
+
+Spotifeed uses the Spotify authorization code flow to generate a refresh token.
+
+1. Open `/refresh-token` after setting `clientID`, `clientSecret`, and `redirectUri`.
+2. Authorize the app in Spotify.
+3. The `/callback` route exchanges the authorization code for tokens.
+4. Copy the refresh token and store it in Cloudflare Secrets Store as `SPOTIFY_REFRESH_TOKEN`.
+
+The worker requests the following Spotify scopes:
+
+- `user-read-currently-playing`
+- `user-read-playback-state`
+- `user-read-recently-played`
+
+If you want to override the requested scopes without changing code, set the `spotify_scopes` key in the `spotifeed_tokens` KV namespace to a space or comma-separated list of scopes before opening `/refresh-token`.
+
+## API
+
+The root path serves Swagger UI. The OpenAPI document is available at `/openapi.json`.
+
+| Route                      | Description                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `GET /health`              | Basic API availability check.                                                                                 |
+| `GET /health/details`      | Availability check plus Spotify connection status. Returns `503` when the Spotify connection needs attention. |
+| `GET /now-playing`         | Returns the current track as JSON, or `404` if nothing is currently playing.                                  |
+| `GET /now-playing/preview` | Returns an SVG badge for the current track. Supports `?type=default`, `?type=square`, and `?type=rounded`.    |
+| `GET /most-played`         | Returns the most played tracks by default.                                                                    |
+| `GET /most-played/tracks`  | Returns the most played tracks.                                                                               |
+| `GET /most-played/albums`  | Returns the most played albums.                                                                               |
+| `GET /most-played/artists` | Returns the most played artists.                                                                              |
+| `GET /most-played/genres`  | Returns the most played genres.                                                                               |
+
+### Query Parameters
+
+- `year`: optional integer filter for most-played routes.
+- `month`: optional month filter for most-played routes. It accepts a month name such as `april` or a number from `1` to `12`.
+
+### Now Playing Badge
+
+The preview badge is meant for Markdown and HTML embeds.
+
+```md
+![Default](https://<YOUR_DOMAIN>/now-playing/preview?v=1)
+![Square](https://<YOUR_DOMAIN>/now-playing/preview?type=square)
+![Rounded](https://<YOUR_DOMAIN>/now-playing/preview?type=rounded)
+```
+
+The `?v=1` cache-busting query string is useful for hosts that aggressively cache images, such as GitHub README rendering.
+
+## Deploy
+
+```bash
+npm run deploy
+```
+
+## Notes
+
+- The worker is built for Cloudflare Workers, not a traditional Node.js server.
+- If no track is currently playing, `/now-playing` returns `404` and `/now-playing/preview` returns an empty SVG.
+
+## License and Support
+
+Spotifeed is licensed under the MIT License. See [LICENSE](LICENSE) for the full text.
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+This project is not affiliated with Spotify, but any contributions should respect Spotify's terms and conditions and the Spotify developer policy.
 
 ## Author
-<a href="https://github.com/euaaron" target="_blank">
-  <figure>
-    <img src="https://github.com/euaaron.png" title="Aaron Carneiro" width="96" alt="An image of Aaron, a white brazilian man in black shirt, with black hair and a black background. A blue light touches the left side of his face and a red light the right side of his cheeks and neck. He has a short beard around his face and a gentle smile while with a serene expression showing confidence and determination." />
-    <br/>
-    <figcaption>Aaron Carneiro</figcaption>
-  </figure>
-</a>
+
+<table>
+    <tr>
+        <td align="center">
+            <a href="https://github.com/euaaron">
+                <img src="https://github.com/euaaron.png?size=100" alt="Aaron Carneiro"/>
+            </a>
+            <br/>
+            <img src="https://spotify.api.aaroncarneiro.com/now-playing/preview?type=rounded&v=1" alt="Now Listening"/>
+        </td>
+    </tr>
+</table>
