@@ -6,22 +6,15 @@
 
 Spotifeed is a Cloudflare Worker that exposes Spotify data through a small HTTP API. It was built to bridge a Spotify account with other personal projects so the same data can be reused without reimplementing the Spotify integration each time.
 
-The worker currently provides:
+## Overview
 
-- a now-playing JSON endpoint
-- an SVG preview badge for the currently playing track
-- most-played endpoints for tracks, albums, artists, and genres
-- health checks for the worker and the Spotify connection
-- a Swagger UI entry point and an OpenAPI document
+- API worker: exposes Spotify playback and history data for other apps.
+- Standard routes: keeps the refresh-token flow and callback route simple and explicit.
+- Optional SSO gate: can require a short-lived token from the SSO worker before opening the refresh-token flow.
+- Storage: Cloudflare KV and Secrets Store bindings for tokens, client credentials, and configuration.
+- Deployment target: Cloudflare Workers, not a traditional Node.js server.
 
-## Requirements
-
-- Node.js
-- Wrangler
-- A Cloudflare account
-- A Spotify developer app
-
-## Setup
+## Quickstart
 
 1. Install dependencies.
 
@@ -29,51 +22,46 @@ The worker currently provides:
 npm install
 ```
 
-2. Copy `wrangler.example.jsonc` to `wrangler.jsonc`.
+2. Copy the example worker config.
 
 ```bash
 cp wrangler.example.jsonc wrangler.jsonc
 ```
 
-3. Fill in the real Cloudflare and Spotify values in `wrangler.jsonc`.
+3. Fill in the Cloudflare and Spotify values in `wrangler.jsonc`.
 
 - KV namespace binding: `spotifeed_tokens`
 - Secrets Store bindings: `clientID`, `clientSecret`, `refreshToken`, `redirectUri`
 - Public vars: `spotifyAPI`, `spotifyAuth`
 
-4. Create the Spotify app redirect URI so it matches the worker callback route.
+4. Configure the Spotify app redirect URI.
 
 - The OAuth callback handled by this worker is `/callback`.
 
-5. Keep `wrangler.jsonc` local.
+5. Keep the real `wrangler.jsonc` local.
 
 - The example config is safe to commit.
 - The real config should stay out of version control.
 
-## Running Locally
+## Configuration
 
-```bash
-npm run dev
-```
-
-Wrangler serves the worker locally at `http://localhost:8787` by default.
-
-If you change bindings or secrets, regenerate the worker types with:
-
-```bash
-npm run cf-typegen
-```
+- `spotifeed_tokens`: KV namespace used for optional scope overrides and small bits of state.
+- `clientID`, `clientSecret`, `refreshToken`, `redirectUri`: Spotify credential bindings.
+- `spotifyAPI` and `spotifyAuth`: public configuration values.
+- `ssoUri`: SSO base URL used when SSO protection is enabled.
+- `enableSSO`: when `true`, `/refresh-token` requires an SSO token first.
 
 ## Authentication Flow
 
 Spotifeed uses the Spotify authorization code flow to generate a refresh token.
 
 1. Open `/refresh-token` after setting `clientID`, `clientSecret`, and `redirectUri`.
-2. Authorize the app in Spotify.
-3. The `/callback` route exchanges the authorization code for tokens.
-4. Copy the refresh token and store it in Cloudflare Secrets Store as `SPOTIFY_REFRESH_TOKEN`.
+2. If SSO is enabled and no token is supplied, the worker sends the browser to `ssoUri/login?redirect_uri=<current_url>`.
+3. After a successful SSO sign-in, the login page returns to the requesting app with a short-lived `sso_token` query parameter.
+4. The `/callback` route exchanges the authorization code for tokens.
+5. Copy the refresh token and store it in Cloudflare Secrets Store as `SPOTIFY_REFRESH_TOKEN`.
 
-The worker requests the following Spotify scopes:
+The worker requests the following Spotify scopes by default:
 
 - `user-read-currently-playing`
 - `user-read-playback-state`
@@ -85,17 +73,19 @@ If you want to override the requested scopes without changing code, set the `spo
 
 The root path serves Swagger UI. The OpenAPI document is available at `/openapi.json`.
 
-| Route                      | Description                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `GET /health`              | Basic API availability check.                                                                                 |
-| `GET /health/details`      | Availability check plus Spotify connection status. Returns `503` when the Spotify connection needs attention. |
-| `GET /now-playing`         | Returns the current track as JSON, or `404` if nothing is currently playing.                                  |
-| `GET /now-playing/preview` | Returns an SVG badge for the current track. Supports `?type=default`, `?type=square`, and `?type=rounded`.    |
-| `GET /most-played`         | Returns the most played tracks by default.                                                                    |
-| `GET /most-played/tracks`  | Returns the most played tracks.                                                                               |
-| `GET /most-played/albums`  | Returns the most played albums.                                                                               |
-| `GET /most-played/artists` | Returns the most played artists.                                                                              |
-| `GET /most-played/genres`  | Returns the most played genres.                                                                               |
+| Method | Route                      | Notes                                                                 |
+| -----: | :------------------------- | :-------------------------------------------------------------------- |
+|    GET | /health                    | Basic API availability check.                                         |
+|    GET | /health/details            | Availability check plus Spotify connection status.                    |
+|    GET | /now-playing               | Returns the current track as JSON, or `404` if nothing is playing.    |
+|    GET | /now-playing/preview       | Returns an SVG badge for the current track.                           |
+|    GET | /most-played               | Returns the most played tracks by default.                            |
+|    GET | /most-played/tracks        | Returns the most played tracks.                                       |
+|    GET | /most-played/albums        | Returns the most played albums.                                       |
+|    GET | /most-played/artists       | Returns the most played artists.                                      |
+|    GET | /most-played/genres        | Returns the most played genres.                                       |
+|    GET | /refresh-token             | Starts the Spotify auth flow and optionally requires SSO first.       |
+|    GET | /callback                  | Exchanges the authorization code for Spotify tokens.                  |
 
 ### Query Parameters
 
@@ -113,6 +103,15 @@ The preview badge is meant for Markdown and HTML embeds.
 ```
 
 The `?v=1` cache-busting query string is useful for hosts that aggressively cache images, such as GitHub README rendering.
+
+## Notes
+
+- If no track is currently playing, `/now-playing` returns `404` and `/now-playing/preview` returns an empty SVG.
+- If SSO is enabled, `/refresh-token` accepts either `Authorization: Bearer <token>` or `?sso_token=`.
+
+## Troubleshooting
+
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Deploy
 

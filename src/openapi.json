@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Aaron's Spotify API",
+    "title": "Spotifeed API",
     "version": "1.0.0",
     "description": "OpenAPI spec for the Spotify API endpoints"
   },
@@ -433,6 +433,39 @@
               }
             }
           }
+        }
+      }
+    }
+    ,
+    "/refresh-token": {
+      "get": {
+        "summary": "Start Spotify authorization to obtain a refresh token",
+        "description": "Redirects the client to Spotify's authorization page. When SSO protection is enabled, a valid SSO token is required; otherwise the request will redirect to the SSO login page.",
+        "parameters": [
+          {
+            "name": "sso_token",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Optional SSO JWT to authenticate the request when SSO protection is enabled. Alternatively provide `Authorization: Bearer <token>` header."
+          }
+        ],
+        "responses": {
+          "302": { "description": "Redirect to Spotify authorization (or to SSO login if SSO is enabled and no token)" },
+          "401": { "description": "Unauthorized when SSO is enabled and token missing or invalid" }
+        }
+      }
+    },
+    "/callback": {
+      "get": {
+        "summary": "OAuth callback for Spotify authorization code exchange",
+        "description": "Exchanges the Spotify authorization code for tokens and renders a page with the refresh token and access token. Copy the refresh token and store it as `SPOTIFY_REFRESH_TOKEN`.",
+        "parameters": [
+          { "name": "code", "in": "query", "schema": { "type": "string" }, "required": true }
+        ],
+        "responses": {
+          "200": { "description": "HTML page with tokens" },
+          "400": { "description": "No code received" },
+          "500": { "description": "Error exchanging code for token" }
         }
       }
     }
