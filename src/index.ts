@@ -49,9 +49,46 @@ export default {
 			case '/now-playing':
 				response = await nowPlayingHandler(request, env);
 				break;
-            case '/refresh-token':
-                response = await refreshTokenHandler(request, env);
-                break;
+			case '/refresh-token':
+				// Feature-flagged SSO protection: when enabled, require a valid SSO token
+				const ssoEnabled = env.enableSSO;
+
+				async function verifySsoToken(req: Request, env: Env): Promise<boolean> {
+					const auth = req.headers.get('authorization') ?? '';
+					const url = new URL(req.url);
+					const queryToken = url.searchParams.get('sso_token') ?? '';
+					const token = auth.startsWith('Bearer ') ? auth.slice(7) : queryToken;
+					if (!token) return false;
+
+					const ssoBase = await env.ssoUri.get();
+					if (!ssoBase) return false;
+
+					try {
+						const resp = await fetch(`${ssoBase.replace(/\/$/, '')}/api/userinfo`, {
+							headers: { Authorization: `Bearer ${token}` },
+						});
+						return resp.status === 200;
+					} catch (e) {
+						console.error('SSO verification failed', e);
+						return false;
+					}
+				}
+
+				if (ssoEnabled) {
+					const ok = await verifySsoToken(request, env);
+					if (!ok) {
+						const ssoBase = await env.ssoUri.get();
+						if (ssoBase) {
+							// Redirect to SSO login to allow manual sign-in. Include a return URL so SSO can continue.
+							const redirectTo = `${ssoBase.replace(/\/$/, '')}/login?redirect_uri=${encodeURIComponent(request.url)}`;
+							return Response.redirect(redirectTo, 302);
+						}
+						return new Response('Unauthorized - SSO token required', { status: 401 });
+					}
+				}
+
+				response = await refreshTokenHandler(request, env);
+				break;
             case '/callback':
                 response = await callbackHandler(request, env);
                 break;
