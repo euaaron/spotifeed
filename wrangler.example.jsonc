@@ -25,7 +25,8 @@
 	 */
 	"vars": {
 		"spotifyAPI": "https://api.spotify.com/v1",
-		"spotifyAuth": "https://accounts.spotify.com/api/token"
+		"spotifyAuth": "https://accounts.spotify.com/api/token",
+		"enableSSO": false
 	},
 
 	"secrets_store_secrets": [
@@ -48,7 +49,12 @@
 			"binding": "redirectUri",
 			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
 			"secret_name": "SPOTIFY_REDIRECT_URI"
-		}
+		},
+		{
+			"binding": "ssoUri",
+			"store_id": "REPLACE_WITH_YOUR_SECRETS_STORE_ID",
+			"secret_name": "SSO_PROVIDER_URI"
+		},
 	]
 
 	/**
