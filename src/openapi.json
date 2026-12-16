@@ -9,86 +9,224 @@
     "schemas": {
       "SpotifyArtistRef": {
         "type": "object",
-        "required": ["name", "href"],
+        "required": [
+          "name",
+          "href"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "Arctic Monkeys" },
-          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }
+          "name": {
+            "type": "string",
+            "example": "Arctic Monkeys"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH"
+          }
         }
       },
       "SpotifyAlbumRef": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "AM" },
-          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..." }
+          "name": {
+            "type": "string",
+            "example": "AM"
+          },
+          "art": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..."
+          }
         }
       },
       "SpotifyLinks": {
         "type": "object",
-        "required": ["href", "spotify"],
+        "required": [
+          "href",
+          "spotify"
+        ],
         "properties": {
-          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/track/123" },
-          "spotify": { "type": "string", "example": "spotify:track:123" }
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://open.spotify.com/track/123"
+          },
+          "spotify": {
+            "type": "string",
+            "example": "spotify:track:123"
+          }
         }
       },
       "NowPlayingSong": {
         "type": "object",
-        "required": ["artists", "title", "album", "isPlaying", "progress", "duration", "links"],
+        "required": [
+          "artists",
+          "title",
+          "album",
+          "isPlaying",
+          "progress",
+          "duration",
+          "links"
+        ],
         "properties": {
           "artists": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+            "items": {
+              "$ref": "#/components/schemas/SpotifyArtistRef"
+            }
           },
-          "title": { "type": "string", "example": "Do I Wanna Know?" },
-          "album": { "$ref": "#/components/schemas/SpotifyAlbumRef" },
-          "isPlaying": { "type": "boolean", "example": true },
-          "progress": { "type": "integer", "example": 91234 },
-          "duration": { "type": "integer", "example": 272960 },
-          "previewUrl": { "type": "string", "nullable": true, "example": "https://p.scdn.co/mp3-preview/..." },
-          "links": { "$ref": "#/components/schemas/SpotifyLinks" }
+          "title": {
+            "type": "string",
+            "example": "Do I Wanna Know?"
+          },
+          "album": {
+            "$ref": "#/components/schemas/SpotifyAlbumRef"
+          },
+          "isPlaying": {
+            "type": "boolean",
+            "example": true
+          },
+          "progress": {
+            "type": "integer",
+            "example": 91234
+          },
+          "duration": {
+            "type": "integer",
+            "example": 272960
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://p.scdn.co/mp3-preview/..."
+          },
+          "links": {
+            "$ref": "#/components/schemas/SpotifyLinks"
+          }
         }
       },
       "MostPlayedTrackItem": {
         "type": "object",
-        "required": ["artists", "title", "album", "duration", "links", "playCount", "firstPlayedAt", "lastPlayedAt"],
+        "required": [
+          "artists",
+          "title",
+          "album",
+          "duration",
+          "links",
+          "playCount",
+          "firstPlayedAt",
+          "lastPlayedAt"
+        ],
         "properties": {
           "artists": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+            "items": {
+              "$ref": "#/components/schemas/SpotifyArtistRef"
+            }
           },
-          "title": { "type": "string", "example": "Do I Wanna Know?" },
-          "album": { "$ref": "#/components/schemas/SpotifyAlbumRef" },
-          "duration": { "type": "integer", "example": 272960 },
-          "previewUrl": { "type": "string", "nullable": true, "example": "https://p.scdn.co/mp3-preview/..." },
-          "links": { "$ref": "#/components/schemas/SpotifyLinks" },
-          "playCount": { "type": "integer", "example": 42 },
-          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-01T12:00:00.000Z" },
-          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T18:30:00.000Z" },
-          "popularity": { "type": "integer", "nullable": true, "example": 84 }
+          "title": {
+            "type": "string",
+            "example": "Do I Wanna Know?"
+          },
+          "album": {
+            "$ref": "#/components/schemas/SpotifyAlbumRef"
+          },
+          "duration": {
+            "type": "integer",
+            "example": 272960
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://p.scdn.co/mp3-preview/..."
+          },
+          "links": {
+            "$ref": "#/components/schemas/SpotifyLinks"
+          },
+          "playCount": {
+            "type": "integer",
+            "example": 42
+          },
+          "firstPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-01T12:00:00.000Z"
+          },
+          "lastPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-30T18:30:00.000Z"
+          },
+          "popularity": {
+            "type": "integer",
+            "nullable": true,
+            "example": 84
+          }
         }
       },
       "MostPlayedAlbumItem": {
         "type": "object",
-        "required": ["name", "artists", "playCount", "firstPlayedAt", "lastPlayedAt", "tracks"],
+        "required": [
+          "name",
+          "artists",
+          "playCount",
+          "firstPlayedAt",
+          "lastPlayedAt",
+          "tracks"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "AM" },
-          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..." },
+          "name": {
+            "type": "string",
+            "example": "AM"
+          },
+          "art": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://i.scdn.co/image/ab67616d0000b2733f0c..."
+          },
           "artists": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+            "items": {
+              "$ref": "#/components/schemas/SpotifyArtistRef"
+            }
           },
-          "links": { "$ref": "#/components/schemas/SpotifyLinks" },
-          "playCount": { "type": "integer", "example": 17 },
-          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-01T10:00:00.000Z" },
-          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T23:00:00.000Z" },
+          "links": {
+            "$ref": "#/components/schemas/SpotifyLinks"
+          },
+          "playCount": {
+            "type": "integer",
+            "example": 17
+          },
+          "firstPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-01T10:00:00.000Z"
+          },
+          "lastPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-30T23:00:00.000Z"
+          },
           "tracks": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["title", "href"],
+              "required": [
+                "title",
+                "href"
+              ],
               "properties": {
-                "title": { "type": "string", "example": "Do I Wanna Know?" },
-                "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/track/123" }
+                "title": {
+                  "type": "string",
+                  "example": "Do I Wanna Know?"
+                },
+                "href": {
+                  "type": "string",
+                  "format": "uri",
+                  "example": "https://open.spotify.com/track/123"
+                }
               }
             }
           }
@@ -96,65 +234,194 @@
       },
       "MostPlayedArtistItem": {
         "type": "object",
-        "required": ["name", "href", "genres", "playCount", "firstPlayedAt", "lastPlayedAt"],
+        "required": [
+          "name",
+          "href",
+          "genres",
+          "playCount",
+          "firstPlayedAt",
+          "lastPlayedAt"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "Arctic Monkeys" },
-          "href": { "type": "string", "format": "uri", "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" },
-          "genres": { "type": "array", "items": { "type": "string" }, "example": ["indie rock", "modern rock"] },
-          "art": { "type": "string", "nullable": true, "example": "https://i.scdn.co/image/ab6761610000e5eb..." },
-          "playCount": { "type": "integer", "example": 23 },
-          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-02T09:15:00.000Z" },
-          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T22:10:00.000Z" }
+          "name": {
+            "type": "string",
+            "example": "Arctic Monkeys"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "indie rock",
+              "modern rock"
+            ]
+          },
+          "art": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://i.scdn.co/image/ab6761610000e5eb..."
+          },
+          "playCount": {
+            "type": "integer",
+            "example": 23
+          },
+          "firstPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-02T09:15:00.000Z"
+          },
+          "lastPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-30T22:10:00.000Z"
+          }
         }
       },
       "MostPlayedGenreItem": {
         "type": "object",
-        "required": ["name", "playCount", "artists", "firstPlayedAt", "lastPlayedAt"],
+        "required": [
+          "name",
+          "playCount",
+          "artists",
+          "firstPlayedAt",
+          "lastPlayedAt"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "indie rock" },
-          "playCount": { "type": "integer", "example": 31 },
+          "name": {
+            "type": "string",
+            "example": "indie rock"
+          },
+          "playCount": {
+            "type": "integer",
+            "example": 31
+          },
           "artists": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/SpotifyArtistRef" }
+            "items": {
+              "$ref": "#/components/schemas/SpotifyArtistRef"
+            }
           },
-          "firstPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-03T08:00:00.000Z" },
-          "lastPlayedAt": { "type": "string", "format": "date-time", "example": "2026-04-30T21:45:00.000Z" }
+          "firstPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-03T08:00:00.000Z"
+          },
+          "lastPlayedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-30T21:45:00.000Z"
+          }
         }
       },
       "MostPlayedResponse": {
         "type": "object",
-        "required": ["kind", "window", "filters", "items"],
+        "required": [
+          "kind",
+          "window",
+          "filters",
+          "items"
+        ],
         "properties": {
-          "kind": { "type": "string", "enum": ["tracks", "albums", "artists", "genres"] },
-          "window": { "type": "string", "example": "2026 / month 4" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tracks",
+              "albums",
+              "artists",
+              "genres"
+            ]
+          },
+          "window": {
+            "type": "string",
+            "example": "2026 / month 4"
+          },
           "filters": {
             "type": "object",
             "properties": {
-              "year": { "type": "integer", "nullable": true, "example": 2026 },
-              "month": { "type": "integer", "nullable": true, "example": 4 }
+              "year": {
+                "type": "integer",
+                "nullable": true,
+                "example": 2026
+              },
+              "month": {
+                "type": "integer",
+                "nullable": true,
+                "example": 4
+              }
             }
           },
-          "items": { "type": "array" }
+          "items": {
+            "type": "array"
+          }
         }
       },
       "HealthResponse": {
         "type": "object",
-        "required": ["status", "service", "timestamp"],
+        "required": [
+          "status",
+          "service",
+          "timestamp"
+        ],
         "properties": {
-          "status": { "type": "string", "enum": ["ok"], "example": "ok" },
-          "service": { "type": "string", "example": "spotify-worker" },
-          "timestamp": { "type": "string", "format": "date-time", "example": "2026-05-17T14:35:00.000Z" }
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ],
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "spotify-worker"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-05-17T14:35:00.000Z"
+          }
         }
       },
       "SpotifyConnectionHealth": {
         "type": "object",
-        "required": ["status", "reachable", "authorized", "httpStatus", "message"],
+        "required": [
+          "status",
+          "reachable",
+          "authorized",
+          "httpStatus",
+          "message"
+        ],
         "properties": {
-          "status": { "type": "string", "enum": ["ok", "needs_attention"], "example": "ok" },
-          "reachable": { "type": "boolean", "example": true },
-          "authorized": { "type": "boolean", "example": true },
-          "httpStatus": { "type": "integer", "nullable": true, "example": 200 },
-          "message": { "type": "string", "example": "Spotify API is reachable and token is valid." },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "example": "ok"
+          },
+          "reachable": {
+            "type": "boolean",
+            "example": true
+          },
+          "authorized": {
+            "type": "boolean",
+            "example": true
+          },
+          "httpStatus": {
+            "type": "integer",
+            "nullable": true,
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "example": "Spotify API is reachable and token is valid."
+          },
           "recommendedAction": {
             "type": "string",
             "nullable": true,
@@ -164,13 +431,57 @@
       },
       "HealthDetailsResponse": {
         "type": "object",
-        "required": ["status", "service", "timestamp", "spotify"],
+        "required": [
+          "status",
+          "service",
+          "timestamp",
+          "spotify"
+        ],
         "properties": {
-          "status": { "type": "string", "enum": ["ok", "degraded"], "example": "ok" },
-          "service": { "type": "string", "example": "spotify-worker" },
-          "timestamp": { "type": "string", "format": "date-time", "example": "2026-05-17T14:35:00.000Z" },
-          "spotify": { "$ref": "#/components/schemas/SpotifyConnectionHealth" }
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "spotify-worker"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-05-17T14:35:00.000Z"
+          },
+          "spotify": {
+            "$ref": "#/components/schemas/SpotifyConnectionHealth"
+          }
         }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
       }
     }
   },
@@ -183,7 +494,29 @@
             "description": "API is available",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -198,7 +531,9 @@
             "description": "API and Spotify connection are healthy",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HealthDetailsResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDetailsResponse"
+                }
               }
             }
           },
@@ -206,7 +541,29 @@
             "description": "API is available but Spotify needs attention",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HealthDetailsResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDetailsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -221,21 +578,53 @@
             "description": "Track found",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/NowPlayingSong" },
+                "schema": {
+                  "$ref": "#/components/schemas/NowPlayingSong"
+                },
                 "example": {
-                  "artists": [{ "name": "Arctic Monkeys", "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }],
+                  "artists": [
+                    {
+                      "name": "Arctic Monkeys",
+                      "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH"
+                    }
+                  ],
                   "title": "Do I Wanna Know?",
-                  "album": { "name": "AM", "art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ..." },
+                  "album": {
+                    "name": "AM",
+                    "art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ..."
+                  },
                   "isPlaying": true,
                   "progress": 91234,
                   "duration": 272960,
                   "previewUrl": null,
-                  "links": { "href": "https://open.spotify.com/track/123", "spotify": "spotify:track:123" }
+                  "links": {
+                    "href": "https://open.spotify.com/track/123",
+                    "spotify": "spotify:track:123"
+                  }
                 }
               }
             }
           },
-          "404": { "description": "No track found" }
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -244,10 +633,31 @@
         "summary": "Get SVG badge for current playing track",
         "parameters": [
           {
+            "name": "variant",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default",
+                "rounded",
+                "square"
+              ],
+              "default": "default"
+            },
+            "description": "Variant of the badge"
+          },
+          {
             "name": "type",
             "in": "query",
-            "schema": { "type": "string" },
-            "description": "Variant of the badge (e.g., rounded)"
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default",
+                "rounded",
+                "square"
+              ]
+            },
+            "description": "Legacy alias of variant"
           }
         ],
         "responses": {
@@ -255,8 +665,40 @@
             "description": "SVG image",
             "content": {
               "image/svg+xml": {
-                "schema": { "type": "string" },
+                "schema": {
+                  "type": "string"
+                },
                 "example": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"50\"></svg>"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -270,13 +712,20 @@
           {
             "name": "year",
             "in": "query",
-            "schema": { "type": "integer" },
-            "description": "Filter plays by year"
+            "schema": {
+              "type": "integer",
+              "minimum": 2006,
+              "maximum": 2100
+            },
+            "description": "Filter plays by year (four digits)"
           },
           {
             "name": "month",
             "in": "query",
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|1[0-2]|january|february|march|april|may|june|july|august|september|october|november|december)$"
+            },
             "description": "Filter plays by month name or number"
           }
         ],
@@ -287,13 +736,17 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "$ref": "#/components/schemas/MostPlayedResponse"
+                    },
                     {
                       "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/MostPlayedTrackItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/MostPlayedTrackItem"
+                          }
                         }
                       }
                     }
@@ -302,21 +755,65 @@
                 "example": {
                   "kind": "tracks",
                   "window": "2026 / month 4",
-                  "filters": { "year": 2026, "month": 4 },
+                  "filters": {
+                    "year": 2026,
+                    "month": 4
+                  },
                   "items": [
                     {
-                      "artists": [{ "name": "Arctic Monkeys", "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH" }],
+                      "artists": [
+                        {
+                          "name": "Arctic Monkeys",
+                          "href": "https://open.spotify.com/artist/7Ln80lUS6He07XvHI8qqHH"
+                        }
+                      ],
                       "title": "Do I Wanna Know?",
-                      "album": { "name": "AM", "art": "https://i.scdn.co/image/ab67616d0000b2733f0c..." },
+                      "album": {
+                        "name": "AM",
+                        "art": "https://i.scdn.co/image/ab67616d0000b2733f0c..."
+                      },
                       "duration": 272960,
                       "previewUrl": null,
-                      "links": { "href": "https://open.spotify.com/track/123", "spotify": "spotify:track:123" },
+                      "links": {
+                        "href": "https://open.spotify.com/track/123",
+                        "spotify": "spotify:track:123"
+                      },
                       "playCount": 12,
                       "firstPlayedAt": "2026-04-01T12:00:00.000Z",
                       "lastPlayedAt": "2026-04-30T18:30:00.000Z",
                       "popularity": 84
                     }
                   ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -334,13 +831,17 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "$ref": "#/components/schemas/MostPlayedResponse"
+                    },
                     {
                       "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/MostPlayedTrackItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/MostPlayedTrackItem"
+                          }
                         }
                       }
                     }
@@ -348,8 +849,59 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2006,
+              "maximum": 2100
+            },
+            "description": "Filter plays by year (four digits)"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|1[0-2]|january|february|march|april|may|june|july|august|september|october|november|december)$"
+            },
+            "description": "Filter plays by month name or number"
+          }
+        ]
       }
     },
     "/most-played/albums": {
@@ -362,13 +914,17 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "$ref": "#/components/schemas/MostPlayedResponse"
+                    },
                     {
                       "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/MostPlayedAlbumItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/MostPlayedAlbumItem"
+                          }
                         }
                       }
                     }
@@ -376,8 +932,59 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2006,
+              "maximum": 2100
+            },
+            "description": "Filter plays by year (four digits)"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|1[0-2]|january|february|march|april|may|june|july|august|september|october|november|december)$"
+            },
+            "description": "Filter plays by month name or number"
+          }
+        ]
       }
     },
     "/most-played/artists": {
@@ -390,13 +997,17 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "$ref": "#/components/schemas/MostPlayedResponse"
+                    },
                     {
                       "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/MostPlayedArtistItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/MostPlayedArtistItem"
+                          }
                         }
                       }
                     }
@@ -404,8 +1015,59 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2006,
+              "maximum": 2100
+            },
+            "description": "Filter plays by year (four digits)"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|1[0-2]|january|february|march|april|may|june|july|august|september|october|november|december)$"
+            },
+            "description": "Filter plays by month name or number"
+          }
+        ]
       }
     },
     "/most-played/genres": {
@@ -418,13 +1080,17 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    { "$ref": "#/components/schemas/MostPlayedResponse" },
+                    {
+                      "$ref": "#/components/schemas/MostPlayedResponse"
+                    },
                     {
                       "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/MostPlayedGenreItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/MostPlayedGenreItem"
+                          }
                         }
                       }
                     }
@@ -432,11 +1098,61 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2006,
+              "maximum": 2100
+            },
+            "description": "Filter plays by year (four digits)"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|1[0-2]|january|february|march|april|may|june|july|august|september|october|november|december)$"
+            },
+            "description": "Filter plays by month name or number"
+          }
+        ]
       }
-    }
-    ,
+    },
     "/refresh-token": {
       "get": {
         "summary": "Start Spotify authorization to obtain a refresh token",
@@ -445,13 +1161,39 @@
           {
             "name": "sso_token",
             "in": "query",
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string"
+            },
             "description": "Optional SSO JWT to authenticate the request when SSO protection is enabled. Alternatively provide `Authorization: Bearer <token>` header."
           }
         ],
         "responses": {
-          "302": { "description": "Redirect to Spotify authorization (or to SSO login if SSO is enabled and no token)" },
-          "401": { "description": "Unauthorized when SSO is enabled and token missing or invalid" }
+          "302": {
+            "description": "Redirect to Spotify authorization (or to SSO login if SSO is enabled and no token)"
+          },
+          "401": {
+            "description": "Unauthorized when SSO is enabled and token missing or invalid"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -460,12 +1202,45 @@
         "summary": "OAuth callback for Spotify authorization code exchange",
         "description": "Exchanges the Spotify authorization code for tokens and renders a page with the refresh token and access token. Copy the refresh token and store it as `SPOTIFY_REFRESH_TOKEN`.",
         "parameters": [
-          { "name": "code", "in": "query", "schema": { "type": "string" }, "required": true }
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
         ],
         "responses": {
-          "200": { "description": "HTML page with tokens" },
-          "400": { "description": "No code received" },
-          "500": { "description": "Error exchanging code for token" }
+          "200": {
+            "description": "HTML page with tokens"
+          },
+          "400": {
+            "description": "No code received"
+          },
+          "500": {
+            "description": "Error exchanging code for token"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     }
