@@ -1,0 +1,24 @@
+{
+  "prometa_version": "0.1.0",
+  "title": "Spotifeed",
+  "description": "A microservice to access your Spotify data and reuse across multiple applications.",
+  "author": {
+    "name": "Aaron Carneiro"
+  },
+  "source": "https://github.com/euaaron/spotifeed",
+  "hosting": {
+    "name": "Cloudflare Workers",
+    "public_url": "https://spotify.api.aaroncarneiro.com"
+  },
+  "stability": "experimental",
+  "category": [
+    "portfolio"
+  ],
+  "keywords": [
+    "spotify-web-api",
+    "microservice",
+    "cloudflare-workers",
+    "typescript",
+    "backend"
+  ]
+}
